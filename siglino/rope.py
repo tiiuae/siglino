@@ -94,9 +94,12 @@ def precompute_golden_freqs_cis(
     """Precompute golden ratio based 2D frequencies for vision tokens."""
     n_freqs = head_dim // 2
     n_zero_freqs = round(p_zero_freqs * n_freqs)
+    zeros = torch.zeros(n_zero_freqs)
     omega_F = torch.cat((
-        torch.zeros(n_zero_freqs),
-        min_freq * (max_freq / min_freq) ** torch.linspace(0, 1, n_freqs - n_zero_freqs),
+        zeros,
+        min_freq
+        * (max_freq / min_freq)
+        ** torch.linspace(0, 1, n_freqs - n_zero_freqs, device=zeros.device),
     ))
     directions_hFP = make_directions(n_heads * n_freqs, pos_dim).reshape(n_heads, n_freqs, pos_dim)
     return directions_hFP * omega_F.reshape(n_freqs, 1)
